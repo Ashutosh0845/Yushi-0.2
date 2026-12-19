@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yushi 0.2 AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#10131c;color:white;
+font-family:Arial,sans-serif;
+display:flex;justify-content:center;
+min-height:100vh;padding:15px
+}
+.app{width:100%;max-width:500px;display:flex;flex-direction:column}
+header{text-align:center;padding:20px}
+h1{color:#9c8cff;margin-bottom:5px}
+#chat{flex:1;min-height:55vh;overflow-y:auto;padding:12px}
+.msg{padding:13px 16px;border-radius:15px;margin:10px 0;max-width:85%;line-height:1.5}
+.user{background:#6252c9;margin-left:auto}
+.ai{background:#252b3b;margin-right:auto}
+.status{text-align:center;color:#aaa;font-size:13px}
+.controls{display:flex;gap:8px;padding:10px 0}
+input{flex:1;min-width:0;padding:14px;border-radius:12px;border:1px solid #444;background:#202536;color:white}
+button{border:0;border-radius:12px;padding:12px;background:#7965e8;color:white;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>YUSHI 0.2</h1>
+<p>Your Personal AI Assistant</p>
+<div class="status" id="status">AI Assistant Ready</div>
+</header>
+<div id="chat">
+<div class="msg ai">Hello! I am Yushi. How can I help you today?</div>
+</div>
+<div class="controls">
+<input id="message" placeholder="Message Yushi..." />
+<button onclick="sendMessage()">Send</button>
+<button onclick="listen()">🎤</button>
+</div>
+</div>
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+const statusText=document.getElementById("status");
+
+function addMessage(text,type){
+const div=document.createElement("div");
+div.className="msg "+type;
+div.textContent=text;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+async function sendMessage(){
+const text=input.value.trim();
+if(!text)return;
+addMessage(text,"user");
+input.value="";
+statusText.textContent="Connecting to AI...";
+try{
+const response=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:text})
+});
+if(!response.ok)throw new Error("AI connection unavailable");
+const data=await response.json();
+addMessage(data.reply||"I couldn't understand that response.","ai");
+statusText.textContent="AI Connected";
+}catch(error){
+addMessage("My AI Brain is not connected yet. Please connect the secure AI backend.","ai");
+statusText.textContent="AI connection pending";
+}
+}
+
+function listen(){
+if(!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)){
+addMessage("Voice input is not supported in this browser.","ai");
+return;
+}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+const recognition=new Speech();
+recognition.lang="en-IN";
+recognition.onresult=e=>{
+input.value=e.results[0][0].transcript;
+sendMessage();
+};
+recognition.start();
+}
+
+input.addEventListener("keydown",e=>{
+if(e.key==="Enter")sendMessage();
+});
+</script>
+</body>
+</html>
