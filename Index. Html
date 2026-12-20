@@ -1,1 +1,81 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yushi 0.2</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131b;color:white;
+ font-family:Arial,sans-serif;
+ height:100vh;display:flex;
+ flex-direction:column;
+}
+header{
+ padding:20px;background:#191e2a;
+ border-bottom:1px solid #303747;
+ font-size:22px;font-weight:bold;
+}
+header span{color:#58a6ff}
+#chat{
+ flex:1;overflow-y:auto;
+ padding:18px;
+ display:flex;flex-direction:column;gap:14px;
+}
+.msg{
+ padding:13px 16px;border-radius:14px;
+ max-width:85%;line-height:1.5;
+ white-space:pre-wrap;
+}
+.user{background:#245caa;align-self:flex-end}
+.bot{background:#252d3b;align-self:flex-start}
+footer{
+ display:flex;gap:8px;padding:12px;
+ background:#191e2a;
+}
+input{
+ flex:1;min-width:0;padding:14px;
+ border-radius:12px;border:1px solid #414c60;
+ background:#252d3b;color:white;font-size:16px;
+}
+button{
+ padding:12px 17px;border:0;border-radius:12px;
+ background:#3985ed;color:white;font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>✨ <span>YUSHI</span> 0.2</header>
+<div id="chat">
+ <div class="msg bot">Hello! I am Yushi 0.2. How can I help you today?</div>
+</div>
+<footer>
+ <input id="message" placeholder="Ask Yushi anything...">
+ <button onclick="send()">Send</button>
+</footer>
+<script>
+function send(){
+ const input=document.getElementById("message");
+ const chat=document.getElementById("chat");
+ const value=input.value.trim();
+ if(!value)return;
+ const user=document.createElement("div");
+ user.className="msg user";
+ user.textContent=value;
+ chat.appendChild(user);
+ const bot=document.createElement("div");
+ bot.className="msg bot";
+ bot.textContent="Your message was received! AI connection is not configured yet.";
+ chat.appendChild(bot);
+ input.value="";
+ chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+</body>
+</html>
+
