@@ -62,7 +62,7 @@ addMessage(text,"user");
 input.value="";
 statusText.textContent="Connecting to AI...";
 try{
-const response=await fetch("/api/chat",{
+const response=await fetch("yushi-0.2",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({message:text})
